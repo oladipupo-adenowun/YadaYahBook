@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Import Data</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5>Import TSV Files</h5>
+                    <p>Upload a tab-separated (.tsv) file with the following columns:</p>
+                    <ul>
+                        <li><strong>Book</strong> - Book title (used for reference only)</li>
+                        <li><strong>Chapter</strong> - Chapter number</li>
+                        <li><strong>Verse</strong> - Verse number</li>
+                        <li><strong>Text</strong> - Verse text with Hebrew annotations in format: "text (hebrew – meaning)"</li>
+                        <li><strong>Page</strong> - Page number (optional)</li>
+                    </ul>
+                    <p><strong>Example:</strong> "So (wa – actually) this came to be (hayah – in existence)"</p>
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data" action="{{ url_for('import_data') }}">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-section">
+                                <h5>Author Information</h5>
+                                <div class="mb-3">
+                                    <label for="author_first_name" class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="author_first_name" 
+                                           name="author_first_name" placeholder="Optional">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="author_last_name" class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="author_last_name" 
+                                           name="author_last_name" placeholder="Optional">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="author_alias" class="form-label">Alias</label>
+                                    <input type="text" class="form-control" id="author_alias" 
+                                           name="author_alias" placeholder="Optional">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-section">
+                                <h5>Category Information</h5>
+                                <div class="mb-3">
+                                    <label for="category_title" class="form-label">Category Title *</label>
+                                    <input type="text" class="form-control" id="category_title" 
+                                           name="category_title" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="category_description" class="form-label">Description</label>
+                                    <textarea class="form-control" id="category_description" 
+                                              name="category_description" rows="3" placeholder="Optional"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-section">
+                                <h5>Book Information</h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="book_title" class="form-label">Book Title *</label>
+                                            <input type="text" class="form-control" id="book_title" 
+                                                   name="book_title" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="book_alias" class="form-label">Book Alias</label>
+                                            <input type="text" class="form-control" id="book_alias" 
+                                                   name="book_alias" placeholder="Optional">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="book_description" class="form-label">Description</label>
+                                    <textarea class="form-control" id="book_description" 
+                                              name="book_description" rows="3" placeholder="Optional"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h5>File Upload</h5>
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Select TSV File *</label>
+                            <input type="file" class="form-control" id="file" name="file" 
+                                   accept=".tsv,.txt" required>
+                            <div class="form-text">Maximum file size: 16MB</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-upload"></i> Upload and Import
+                        </button>
+                    </div>
+                </form>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6>Existing Authors</h6>
+                                {% if authors %}
+                                    <ul class="list-unstyled">
+                                        {% for author in authors %}
+                                        <li>{{ author.first_name or '' }} {{ author.last_name or '' }}{% if author.alias %} ({{ author.alias }}){% endif %}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <p class="text-muted">No authors yet</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6>Existing Categories</h6>
+                                {% if categories %}
+                                    <ul class="list-unstyled">
+                                        {% for category in categories %}
+                                        <li>{{ category.title }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <p class="text-muted">No categories yet</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6>Existing Books</h6>
+                                {% if books %}
+                                    <ul class="list-unstyled">
+                                        {% for book in books %}
+                                        <li>{{ book.title }}{% if book.alias %} ({{ book.alias }}){% endif %}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <p class="text-muted">No books yet</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

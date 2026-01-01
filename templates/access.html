@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Search & Filter</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('access') }}">
+                    <div class="mb-3">
+                        <label for="author" class="form-label">Author</label>
+                        <select class="form-select" id="author" name="author_id">
+                            <option value="">All Authors</option>
+                            {% for author in authors %}
+                            <option value="{{ author.id }}" {% if selected_author == author.id %}selected{% endif %}>
+                                {{ author.first_name or '' }} {{ author.last_name or '' }}{% if author.alias %} ({{ author.alias }}){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="category" class="form-label">Category</label>
+                        <select class="form-select" id="category" name="category_id">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" {% if selected_category == category.id %}selected{% endif %}>
+                                {{ category.title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="book" class="form-label">Book</label>
+                        <select class="form-select" id="book" name="book_id">
+                            <option value="">All Books</option>
+                            {% for book in books %}
+                            <option value="{{ book.id }}" {% if selected_book == book.id %}selected{% endif %}>
+                                {{ book.title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="chapter" class="form-label">Chapter</label>
+                        <input type="number" class="form-control" id="chapter" name="chapter_num" 
+                               min="1" value="{{ selected_chapter or '' }}" placeholder="Chapter number">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="search" class="form-label">Search Text</label>
+                        <input type="text" class="form-control" id="search" name="search" 
+                               value="{{ search_text }}" placeholder="Search in verses...">
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="show_hebrew" 
+                               name="show_hebrew" value="true" {% if show_hebrew %}checked{% endif %}>
+                        <label class="form-check-label" for="show_hebrew">Show Hebrew Text</label>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Apply Filters</button>
+                        <a href="{{ url_for('access') }}" class="btn btn-outline-secondary mt-2">Clear Filters</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Contents</h5>
+                    <span class="badge bg-light text-dark">{{ contents|length }} results</span>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if contents %}
+                    {% for content in contents %}
+                    <div class="verse-item mb-4 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="mb-0 text-primary">
+                                {{ content.book.title }} 
+                                {{ content.chapter_number }}:{{ content.verse_number }}
+                                {% if content.book.author %}
+                                    <small class="text-muted">by {{ content.book.author.first_name or '' }} {{ content.book.author.last_name or '' }}</small>
+                                {% endif %}
+                            </h6>
+                            <small class="text-muted">Page: {{ content.book_page_number or 'N/A' }}</small>
+                        </div>
+                        
+                        <p class="verse-text mb-2">{{ content.english_text }}</p>
+                        
+                        {% if show_hebrew and content.hebrew_text %}
+                        <div class="alert alert-warning p-2 mb-2">
+                            <small><strong>Hebrew:</strong> {{ content.hebrew_text }}</small>
+                        </div>
+                        {% endif %}
+                        
+                        {% if content.hebrew_words %}
+                        <div class="hebrew-words mt-2">
+                            <small class="text-muted d-block mb-1">Hebrew Words:</small>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for word in content.hebrew_words %}
+                                <span class="badge bg-info text-dark" 
+                                      data-bs-toggle="tooltip" 
+                                      title="{{ word.meaning }}">
+                                    {{ word.word }}: {{ word.meaning }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if content.tag %}
+                        <div class="mt-2">
+                            <small class="text-muted">Tags: {{ content.tag }}</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <h5 class="text-muted">No contents found</h5>
+                        <p>Try adjusting your search filters</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function(){
+    $('[data-bs-toggle="tooltip"]').tooltip();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Search API Demo</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-section">
+                            <h5>Simple XML Search</h5>
+                            <div class="mb-3">
+                                <label for="searchWord" class="form-label">Search Word</label>
+                                <input type="text" class="form-control" id="searchWord" 
+                                       placeholder="Enter word to search">
+                            </div>
+                            <div class="mb-3">
+                                <label for="searchType" class="form-label">Search Type</label>
+                                <select class="form-select" id="searchType">
+                                    <option value="all">All Fields</option>
+                                    <option value="english">English Text Only</option>
+                                    <option value="hebrew">Hebrew Text Only</option>
+                                    <option value="meaning">Hebrew Meanings Only</option>
+                                    <option value="hebrew_word">Hebrew Words Only</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="maxResults" class="form-label">Max Results</label>
+                                <input type="number" class="form-control" id="maxResults" 
+                                       value="50" min="1" max="1000">
+                            </div>
+                            <button class="btn btn-primary" onclick="performSimpleSearch()">
+                                Search
+                            </button>
+                            
+                            <hr>
+                            <h6>Example API Calls:</h6>
+                            <div class="mb-2">
+                                <code class="d-block">
+                                    /api/search/xml?word=love&type=all&max=100
+                                </code>
+                                <small class="text-muted">Search for "love" in all fields</small>
+                            </div>
+                            <div class="mb-2">
+                                <code class="d-block">
+                                    /api/search/xml?word=אֱלֹהִים&type=hebrew
+                                </code>
+                                <small class="text-muted">Search for Hebrew word</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-section">
+                            <h5>Advanced Search</h5>
+                            <form id="advancedSearchForm">
+                                <div class="mb-3">
+                                    <label for="advWord" class="form-label">Search Word *</label>
+                                    <input type="text" class="form-control" id="advWord" required>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="advBook" class="form-label">Book</label>
+                                            <select class="form-select" id="advBook">
+                                                <option value="">All Books</option>
+                                                {% for book in books %}
+                                                <option value="{{ book.id }}">{{ book.title }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="advAuthor" class="form-label">Author</label>
+                                            <select class="form-select" id="advAuthor">
+                                                <option value="">All Authors</option>
+                                                {% for author in authors %}
+                                                <option value="{{ author.id }}">
+                                                    {{ author.first_name or '' }} {{ author.last_name or '' }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="advChapter" class="form-label">Chapter</label>
+                                            <input type="number" class="form-control" id="advChapter" min="1">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="advVerse" class="form-label">Verse</label>
+                                            <input type="number" class="form-control" id="advVerse" min="1">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Search Fields</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               name="fields" value="english" checked>
+                                        <label class="form-check-label">English Text</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               name="fields" value="hebrew" checked>
+                                        <label class="form-check-label">Hebrew Text</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               name="fields" value="meaning" checked>
+                                        <label class="form-check-label">Hebrew Meanings</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               name="fields" value="hebrew_word" checked>
+                                        <label class="form-check-label">Hebrew Words</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="advFormat" class="form-label">Output Format</label>
+                                    <select class="form-select" id="advFormat">
+                                        <option value="xml">XML</option>
+                                        <option value="json">JSON</option>
+                                    </select>
+                                </div>
+                                
+                                <button type="button" class="btn btn-primary" 
+                                        onclick="performAdvancedSearch()">
+                                    Advanced Search
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5>API Response</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <pre id="apiResponse" class="bg-light p-3 rounded" 
+                                     style="max-height: 400px; overflow: auto;">
+                                    Click "Search" to see results here...
+                                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <h5>API Documentation</h5>
+                        <div class="accordion" id="apiDocs">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" 
+                                            data-bs-toggle="collapse" data-bs-target="#simpleApi">
+                                        Simple XML Search API
+                                    </button>
+                                </h2>
+                                <div id="simpleApi" class="accordion-collapse collapse show">
+                                    <div class="accordion-body">
+                                        <h6>Endpoint: <code>/api/search/xml</code></h6>
+                                        <p><strong>Method:</strong> GET</p>
+                                        
+                                        <h6>Parameters:</h6>
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Parameter</th>
+                                                    <th>Required</th>
+                                                    <th>Description</th>
+                                                    <th>Default</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td><code>word</code></td>
+                                                    <td>Yes</td>
+                                                    <td>Word to search for</td>
+                                                    <td>-</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>type</code></td>
+                                                    <td>No</td>
+                                                    <td>Search type: all, english, hebrew, meaning, hebrew_word</td>
+                                                    <td>all</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>max</code></td>
+                                                    <td>No</td>
+                                                    <td>Maximum results to return</td>
+                                                    <td>100</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        
+                                        <h6>Example Response:</h6>
+                                        <pre class="bg-light p-2">
+&lt;?xml version="1.0" ?>
+&lt;searchResults word="love" type="all" timestamp="2024-01-15T10:30:00">
+  &lt;englishMatches count="5">
+    &lt;verse id="123" bookId="1" bookTitle="Genesis" chapter="1" verse="1">
+      &lt;context>In the beginning God created...&lt;/context>
+    &lt;/verse>
+  &lt;/englishMatches>
+  &lt;summary totalOccurrences="5" verseCount="5" wordCount="0"/>
+&lt;/searchResults></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" 
+                                            data-bs-toggle="collapse" data-bs-target="#advancedApi">
+                                        Advanced Search API
+                                    </button>
+                                </h2>
+                                <div id="advancedApi" class="accordion-collapse collapse">
+                                    <div class="accordion-body">
+                                        <h6>Endpoint: <code>/api/search/advanced</code></h6>
+                                        <p><strong>Method:</strong> GET</p>
+                                        
+                                        <h6>Parameters:</h6>
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Parameter</th>
+                                                    <th>Required</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td><code>word</code></td>
+                                                    <td>Yes</td>
+                                                    <td>Word to search for</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>fields</code></td>
+                                                    <td>No</td>
+                                                    <td>Comma-separated fields: english,hebrew,meaning,hebrew_word</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>book_id</code></td>
+                                                    <td>No</td>
+                                                    <td>Filter by book ID</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>author_id</code></td>
+                                                    <td>No</td>
+                                                    <td>Filter by author ID</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>category_id</code></td>
+                                                    <td>No</td>
+                                                    <td>Filter by category ID</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>chapter</code></td>
+                                                    <td>No</td>
+                                                    <td>Filter by chapter number</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>verse</code></td>
+                                                    <td>No</td>
+                                                    <td>Filter by verse number</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><code>format</code></td>
+                                                    <td>No</td>
+                                                    <td>Output format: xml or json</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function performSimpleSearch() {
+    const word = document.getElementById('searchWord').value;
+    const type = document.getElementById('searchType').value;
+    const max = document.getElementById('maxResults').value;
+    
+    if (!word) {
+        alert('Please enter a search word');
+        return;
+    }
+    
+    const url = `/api/search/xml?word=${encodeURIComponent(word)}&type=${type}&max=${max}`;
+    
+    fetch(url)
+        .then(response => response.text())
+        .then(xml => {
+            // Format XML for display
+            const formatted = formatXml(xml);
+            document.getElementById('apiResponse').textContent = formatted;
+            
+            // Update URL for easy sharing
+            window.history.pushState({}, '', `/api-demo?word=${encodeURIComponent(word)}`);
+        })
+        .catch(error => {
+            document.getElementById('apiResponse').textContent = 
+                `Error: ${error.message}`;
+        });
+}
+
+function performAdvancedSearch() {
+    const form = document.getElementById('advancedSearchForm');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    const word = document.getElementById('advWord').value;
+    const bookId = document.getElementById('advBook').value;
+    const authorId = document.getElementById('advAuthor').value;
+    const chapter = document.getElementById('advChapter').value;
+    const verse = document.getElementById('advVerse').value;
+    const format = document.getElementById('advFormat').value;
+    
+    // Get checked fields
+    const fields = Array.from(document.querySelectorAll('input[name="fields"]:checked'))
+        .map(cb => cb.value)
+        .join(',');
+    
+    // Build URL
+    let url = `/api/search/advanced?word=${encodeURIComponent(word)}&format=${format}`;
+    
+    if (bookId) url += `&book_id=${bookId}`;
+    if (authorId) url += `&author_id=${authorId}`;
+    if (chapter) url += `&chapter=${chapter}`;
+    if (verse) url += `&verse=${verse}`;
+    if (fields) url += `&fields=${fields}`;
+    
+    fetch(url)
+        .then(response => {
+            if (format === 'xml') {
+                return response.text();
+            } else {
+                return response.json().then(data => JSON.stringify(data, null, 2));
+            }
+        })
+        .then(data => {
+            document.getElementById('apiResponse').textContent = data;
+        })
+        .catch(error => {
+            document.getElementById('apiResponse').textContent = 
+                `Error: ${error.message}`;
+        });
+}
+
+function formatXml(xml) {
+    // Simple XML formatting
+    const PADDING = '  ';
+    const reg = /(>)(<)(\/*)/g;
+    const reg2 = /\r?\n|\r/g;
+    
+    xml = xml.replace(reg, '$1\r\n$2$3').replace(reg2, '\r\n');
+    
+    let pad = 0;
+    const lines = xml.split('\r\n');
+    let formatted = '';
+    
+    lines.forEach(node => {
+        let indent = 0;
+        if (node.match(/.+<\/\w[^>]*>$/)) {
+            indent = 0;
+        } else if (node.match(/^<\/\w/)) {
+            if (pad !== 0) pad -= 1;
+        } else if (node.match(/^<\w[^>]*[^\/]>.*$/)) {
+            indent = 1;
+        } else {
+            indent = 0;
+        }
+        
+        formatted += PADDING.repeat(pad) + node + '\r\n';
+        pad += indent;
+    });
+    
+    return formatted;
+}
+
+// Load URL parameters if present
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const word = urlParams.get('word');
+    
+    if (word) {
+        document.getElementById('searchWord').value = word;
+        document.getElementById('advWord').value = word;
+        performSimpleSearch();
+    }
+});
+</script>
+{% endblock %}

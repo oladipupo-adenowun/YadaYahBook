@@ -1,0 +1,1717 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Database Maintenance</h4>
+                    <button class="btn btn-sm btn-primary" onclick="refreshAllData()">
+                        <i class="fas fa-sync-alt"></i> Refresh All
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Tabs for different tables -->
+                <ul class="nav nav-tabs mb-4" id="maintainTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="authors-tab" data-bs-toggle="tab" 
+                                data-bs-target="#authors" type="button">Authors</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="categories-tab" data-bs-toggle="tab" 
+                                data-bs-target="#categories" type="button">Categories</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="books-tab" data-bs-toggle="tab" 
+                                data-bs-target="#books" type="button">Books</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="contents-tab" data-bs-toggle="tab" 
+                                data-bs-target="#contents" type="button">Contents (Verses)</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="hebrew-words-tab" data-bs-toggle="tab" 
+                                data-bs-target="#hebrew-words" type="button">Hebrew Words</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tags-tab" data-bs-toggle="tab" 
+                                data-bs-target="#tags" type="button">Tags</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="glossaries-tab" data-bs-toggle="tab" 
+                                data-bs-target="#glossaries" type="button">Glossaries</button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="maintainTabContent">
+                    <!-- Authors Tab -->
+                    <div class="tab-pane fade show active" id="authors" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0">Add New Author</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="addAuthorForm">
+                                            <div class="mb-3">
+                                                <label for="authorFirstName" class="form-label">First Name</label>
+                                                <input type="text" class="form-control" id="authorFirstName" 
+                                                       placeholder="Optional">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="authorLastName" class="form-label">Last Name</label>
+                                                <input type="text" class="form-control" id="authorLastName" 
+                                                       placeholder="Optional">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="authorAlias" class="form-label">Alias</label>
+                                                <input type="text" class="form-control" id="authorAlias" 
+                                                       placeholder="Optional">
+                                            </div>
+                                            <button type="button" class="btn btn-primary" 
+                                                    onclick="addAuthor()">Add Author</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-secondary text-white">
+                                        <h5 class="mb-0">Existing Authors</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover" id="authorsTable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Name</th>
+                                                        <th>Alias</th>
+                                                        <th>Books</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="authorsList">
+                                                    <!-- Authors will be loaded here -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Categories Tab -->
+                    <div class="tab-pane fade" id="categories" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0">Add New Category</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="addCategoryForm">
+                                            <div class="mb-3">
+                                                <label for="categoryTitle" class="form-label">Title *</label>
+                                                <input type="text" class="form-control" id="categoryTitle" 
+                                                       required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="categoryDescription" class="form-label">Description</label>
+                                                <textarea class="form-control" id="categoryDescription" 
+                                                          rows="3" placeholder="Optional"></textarea>
+                                            </div>
+                                            <button type="button" class="btn btn-primary" 
+                                                    onclick="addCategory()">Add Category</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-secondary text-white">
+                                        <h5 class="mb-0">Existing Categories</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover" id="categoriesTable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Title</th>
+                                                        <th>Description</th>
+                                                        <th>Books</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="categoriesList">
+                                                    <!-- Categories will be loaded here -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Books Tab -->
+                    <div class="tab-pane fade" id="books" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <div class="card">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0">Add/Edit Book</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="bookForm">
+                                            <input type="hidden" id="bookId">
+                                            <div class="mb-3">
+                                                <label for="bookTitle" class="form-label">Title *</label>
+                                                <input type="text" class="form-control" id="bookTitle" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="bookAlias" class="form-label">Alias</label>
+                                                <input type="text" class="form-control" id="bookAlias">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="bookDescription" class="form-label">Description</label>
+                                                <textarea class="form-control" id="bookDescription" rows="3"></textarea>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="bookPageCount" class="form-label">Page Count</label>
+                                                        <input type="number" class="form-control" id="bookPageCount" min="0">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="bookUrl" class="form-label">URL</label>
+                                                        <input type="url" class="form-control" id="bookUrl">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="bookAuthor" class="form-label">Author</label>
+                                                <select class="form-select" id="bookAuthor">
+                                                    <option value="">Select Author</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="bookCategory" class="form-label">Category</label>
+                                                <select class="form-select" id="bookCategory">
+                                                    <option value="">Select Category</option>
+                                                </select>
+                                            </div>
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-primary" 
+                                                        onclick="saveBook()">Save Book</button>
+                                                <button type="button" class="btn btn-outline-secondary" 
+                                                        onclick="resetBookForm()">Clear Form</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="card">
+                                    <div class="card-header bg-secondary text-white">
+                                        <h5 class="mb-0">Existing Books</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover" id="booksTable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Title</th>
+                                                        <th>Author</th>
+                                                        <th>Category</th>
+                                                        <th>Verses</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="booksList">
+                                                    <!-- Books will be loaded here -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contents Tab -->
+                    <div class="tab-pane fade" id="contents" role="tabpanel">
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label for="filterContentBook" class="form-label">Filter by Book</label>
+                                                    <select class="form-select" id="filterContentBook" 
+                                                            onchange="filterContents()">
+                                                        <option value="">All Books</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label for="filterContentChapter" class="form-label">Filter by Chapter</label>
+                                                    <input type="number" class="form-control" id="filterContentChapter" 
+                                                           min="1" onchange="filterContents()">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label for="searchContentText" class="form-label">Search Text</label>
+                                                    <input type="text" class="form-control" id="searchContentText" 
+                                                           onkeyup="filterContents()" placeholder="Search in text...">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0">Add/Edit Content</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="contentForm">
+                                            <input type="hidden" id="contentId">
+                                            <div class="mb-3">
+                                                <label for="contentBook" class="form-label">Book *</label>
+                                                <select class="form-select" id="contentBook" required>
+                                                    <option value="">Select Book</option>
+                                                </select>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="contentChapter" class="form-label">Chapter *</label>
+                                                        <input type="number" class="form-control" id="contentChapter" 
+                                                               min="1" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="contentVerse" class="form-label">Verse *</label>
+                                                        <input type="number" class="form-control" id="contentVerse" 
+                                                               min="1" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="contentPage" class="form-label">Page Number</label>
+                                                <input type="number" class="form-control" id="contentPage" min="0">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="contentEnglishText" class="form-label">English Text *</label>
+                                                <textarea class="form-control" id="contentEnglishText" 
+                                                          rows="4" required></textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="contentHebrewText" class="form-label">Hebrew Text</label>
+                                                <textarea class="form-control" id="contentHebrewText" rows="3"></textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="contentTag" class="form-label">Tag</label>
+                                                <input type="text" class="form-control" id="contentTag">
+                                            </div>
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-primary" 
+                                                        onclick="saveContent()">Save Content</button>
+                                                <button type="button" class="btn btn-outline-secondary" 
+                                                        onclick="resetContentForm()">Clear Form</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-secondary text-white">
+                                        <h5 class="mb-0">Contents (Verses)</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                                            <table class="table table-hover" id="contentsTable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Book:Ch:Vs</th>
+                                                        <th>English Text</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="contentsList">
+                                                    <!-- Contents will be loaded here -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Hebrew Words Tab -->
+                    <div class="tab-pane fade" id="hebrew-words" role="tabpanel">
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label for="filterWordContent" class="form-label">Filter by Content</label>
+                                                    <select class="form-select" id="filterWordContent" 
+                                                            onchange="filterHebrewWords()">
+                                                        <option value="">All Contents</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label for="searchWordText" class="form-label">Search Word</label>
+                                                    <input type="text" class="form-control" id="searchWordText" 
+                                                           onkeyup="filterHebrewWords()" placeholder="Search word...">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label for="searchWordMeaning" class="form-label">Search Meaning</label>
+                                                    <input type="text" class="form-control" id="searchWordMeaning" 
+                                                           onkeyup="filterHebrewWords()" placeholder="Search meaning...">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-5">
+                                <div class="card">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0">Add/Edit Hebrew Word</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="hebrewWordForm">
+                                            <input type="hidden" id="hebrewWordId">
+                                            <div class="mb-3">
+                                                <label for="hebrewWordContent" class="form-label">Content (Verse) *</label>
+                                                <select class="form-select" id="hebrewWordContent" required>
+                                                    <option value="">Select Content</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="hebrewWordWord" class="form-label">Word *</label>
+                                                <input type="text" class="form-control" id="hebrewWordWord" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="hebrewWordMeaning" class="form-label">Meaning</label>
+                                                <textarea class="form-control" id="hebrewWordMeaning" rows="2"></textarea>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="hebrewWordRoot" class="form-label">Root</label>
+                                                        <input type="text" class="form-control" id="hebrewWordRoot">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="hebrewWordStrongNumber" class="form-label">Strong's Number</label>
+                                                        <input type="number" class="form-control" id="hebrewWordStrongNumber" min="0">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="hebrewWordAncientChars" class="form-label">Ancient Characters</label>
+                                                        <input type="text" class="form-control" id="hebrewWordAncientChars">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="hebrewWordModernChars" class="form-label">Modern Characters</label>
+                                                        <input type="text" class="form-control" id="hebrewWordModernChars">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="hebrewWordPartOfSpeech" class="form-label">Part of Speech</label>
+                                                <input type="text" class="form-control" id="hebrewWordPartOfSpeech">
+                                            </div>
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-primary" 
+                                                        onclick="saveHebrewWord()">Save Hebrew Word</button>
+                                                <button type="button" class="btn btn-outline-secondary" 
+                                                        onclick="resetHebrewWordForm()">Clear Form</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="card">
+                                    <div class="card-header bg-secondary text-white">
+                                        <h5 class="mb-0">Hebrew Words</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                                            <table class="table table-hover" id="hebrewWordsTable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Word</th>
+                                                        <th>Meaning</th>
+                                                        <th>Reference</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="hebrewWordsList">
+                                                    <!-- Hebrew words will be loaded here -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tags Tab -->
+                    <div class="tab-pane fade" id="tags" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0">Add New Tag</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="addTagForm">
+                                            <div class="mb-3">
+                                                <label for="tagName" class="form-label">Tag Name *</label>
+                                                <input type="text" class="form-control" id="tagName" required>
+                                            </div>
+                                            <button type="button" class="btn btn-primary" 
+                                                    onclick="addTag()">Add Tag</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-secondary text-white">
+                                        <h5 class="mb-0">Existing Tags</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover" id="tagsTable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Name</th>
+                                                        <th>Created</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="tagsList">
+                                                    <!-- Tags will be loaded here -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Glossaries Tab -->
+                    <div class="tab-pane fade" id="glossaries" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0">Add/Edit Glossary Entry</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="glossaryForm">
+                                            <input type="hidden" id="glossaryId">
+                                            <div class="mb-3">
+                                                <label for="glossaryBook" class="form-label">Book *</label>
+                                                <select class="form-select" id="glossaryBook" required>
+                                                    <option value="">Select Book</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="glossaryText" class="form-label">Text *</label>
+                                                <textarea class="form-control" id="glossaryText" rows="6" required></textarea>
+                                            </div>
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-primary" 
+                                                        onclick="saveGlossary()">Save Glossary</button>
+                                                <button type="button" class="btn btn-outline-secondary" 
+                                                        onclick="resetGlossaryForm()">Clear Form</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-secondary text-white">
+                                        <h5 class="mb-0">Glossary Entries</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                                            <table class="table table-hover" id="glossariesTable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Book</th>
+                                                        <th>Text Preview</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="glossariesList">
+                                                    <!-- Glossaries will be loaded here -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modals -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalTitle">Edit</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="editModalBody">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteMessage">Are you sure you want to delete this item?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Global variables
+let currentDeleteItem = null;
+let currentDeleteType = null;
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadDropdownData();
+    loadAuthors();
+    loadCategories();
+    loadBooks();
+    loadContents();
+    loadHebrewWords();
+    loadTags();
+    loadGlossaries();
+});
+
+// Utility functions
+function showAlert(message, type = 'success') {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.querySelector('.card-body').prepend(alertDiv);
+    setTimeout(() => alertDiv.remove(), 5000);
+}
+
+function confirmDelete(type, id, name) {
+    currentDeleteItem = id;
+    currentDeleteType = type;
+    document.getElementById('deleteMessage').textContent = 
+        `Are you sure you want to delete "${name}"? This action cannot be undone.`;
+    const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+    modal.show();
+}
+
+document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+    if (currentDeleteItem && currentDeleteType) {
+        deleteItem(currentDeleteType, currentDeleteItem);
+    }
+});
+
+// Load dropdown data
+async function loadDropdownData() {
+    try {
+        const response = await fetch('/api/maintain/dropdown-data');
+        const data = await response.json();
+        
+        // Populate book dropdowns
+        populateDropdown('bookAuthor', data.authors);
+        populateDropdown('bookCategory', data.categories);
+        populateDropdown('contentBook', data.books);
+        populateDropdown('filterContentBook', data.books);
+        populateDropdown('glossaryBook', data.books);
+        populateDropdown('filterContentBook', [{id: '', title: 'All Books'}, ...data.books]);
+    } catch (error) {
+        console.error('Error loading dropdown data:', error);
+    }
+}
+
+function populateDropdown(dropdownId, items) {
+    const dropdown = document.getElementById(dropdownId);
+    if (!dropdown) return;
+    
+    // Save current value
+    const currentValue = dropdown.value;
+    
+    // Clear and repopulate
+    dropdown.innerHTML = '<option value="">Select...</option>';
+    items.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item.id;
+        option.textContent = item.name || item.title || 'Unknown';
+        dropdown.appendChild(option);
+    });
+    
+    // Restore value if it still exists
+    if (currentValue) {
+        dropdown.value = currentValue;
+    }
+}
+
+// Authors
+async function loadAuthors() {
+    try {
+        const response = await fetch('/api/maintain/authors');
+        const authors = await response.json();
+        const tbody = document.getElementById('authorsList');
+        tbody.innerHTML = '';
+        
+        authors.forEach(author => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${author.id}</td>
+                <td>${author.first_name || ''} ${author.last_name || ''}</td>
+                <td>${author.alias || ''}</td>
+                <td>${author.book_count}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="editAuthor(${author.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="confirmDelete('author', ${author.id}, '${author.first_name || ''} ${author.last_name || ''}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Error loading authors:', error);
+    }
+}
+
+async function addAuthor() {
+    const firstName = document.getElementById('authorFirstName').value.trim();
+    const lastName = document.getElementById('authorLastName').value.trim();
+    const alias = document.getElementById('authorAlias').value.trim();
+    
+    if (!firstName && !lastName && !alias) {
+        showAlert('Please provide at least one field', 'danger');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/maintain/authors', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                first_name: firstName || null,
+                last_name: lastName || null,
+                alias: alias || null
+            })
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert('Author added successfully');
+            document.getElementById('addAuthorForm').reset();
+            loadAuthors();
+            loadDropdownData(); // Refresh dropdowns
+        } else {
+            showAlert(result.error || 'Error adding author', 'danger');
+        }
+    } catch (error) {
+        showAlert('Error adding author: ' + error.message, 'danger');
+    }
+}
+
+async function editAuthor(id) {
+    try {
+        const response = await fetch(`/api/maintain/authors/${id}`);
+        const author = await response.json();
+        
+        const modalBody = document.getElementById('editModalBody');
+        modalBody.innerHTML = `
+            <form id="editAuthorForm">
+                <input type="hidden" id="editAuthorId" value="${author.id}">
+                <div class="mb-3">
+                    <label for="editAuthorFirstName" class="form-label">First Name</label>
+                    <input type="text" class="form-control" id="editAuthorFirstName" 
+                           value="${author.first_name || ''}">
+                </div>
+                <div class="mb-3">
+                    <label for="editAuthorLastName" class="form-label">Last Name</label>
+                    <input type="text" class="form-control" id="editAuthorLastName" 
+                           value="${author.last_name || ''}">
+                </div>
+                <div class="mb-3">
+                    <label for="editAuthorAlias" class="form-label">Alias</label>
+                    <input type="text" class="form-control" id="editAuthorAlias" 
+                           value="${author.alias || ''}">
+                </div>
+                <div class="mb-3">
+                    <button type="button" class="btn btn-primary" onclick="updateAuthor()">Update Author</button>
+                </div>
+            </form>
+        `;
+        
+        document.getElementById('editModalTitle').textContent = 'Edit Author';
+        const modal = new bootstrap.Modal(document.getElementById('editModal'));
+        modal.show();
+    } catch (error) {
+        showAlert('Error loading author: ' + error.message, 'danger');
+    }
+}
+
+async function updateAuthor() {
+    const id = document.getElementById('editAuthorId').value;
+    const firstName = document.getElementById('editAuthorFirstName').value.trim();
+    const lastName = document.getElementById('editAuthorLastName').value.trim();
+    const alias = document.getElementById('editAuthorAlias').value.trim();
+    
+    try {
+        const response = await fetch(`/api/maintain/authors/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                first_name: firstName || null,
+                last_name: lastName || null,
+                alias: alias || null
+            })
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert('Author updated successfully');
+            bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+            loadAuthors();
+            loadDropdownData();
+        } else {
+            showAlert(result.error || 'Error updating author', 'danger');
+        }
+    } catch (error) {
+        showAlert('Error updating author: ' + error.message, 'danger');
+    }
+}
+
+// Categories (similar pattern - implement addCategory, editCategory, updateCategory, deleteCategory)
+async function loadCategories() {
+    try {
+        const response = await fetch('/api/maintain/categories');
+        const categories = await response.json();
+        const tbody = document.getElementById('categoriesList');
+        tbody.innerHTML = '';
+        
+        categories.forEach(category => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${category.id}</td>
+                <td>${category.title || ''}</td>
+                <td>${category.description || ''}</td>
+                <td>${category.book_count}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="editCategory(${category.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="confirmDelete('category', ${category.id}, '${category.title || ''}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Error loading categories:', error);
+    }
+}
+
+async function addCategory() {
+    const title = document.getElementById('categoryTitle').value.trim();
+    const description= document.getElementById('categoryDescription').value.trim();
+    
+    if (!title) {
+        showAlert('Please provide the title', 'danger');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/maintain/categories', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                title: title || null,
+                description: description || null
+            })
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert('Category added successfully');
+            document.getElementById('addCategoryForm').reset();
+            loadCategories();
+            loadDropdownData(); // Refresh dropdowns
+        } else {
+            showAlert(result.error || 'Error adding category', 'danger');
+        }
+    } catch (error) {
+        showAlert('Error adding category: ' + error.message, 'danger');
+    }
+}
+
+async function editCategory(id) {
+    try {
+        const response = await fetch(`/api/maintain/categories/${id}`);
+        const category = await response.json();
+        
+        const modalBody = document.getElementById('editModalBody');
+        modalBody.innerHTML = `
+            <form id="editCategoryForm">
+                <input type="hidden" id="editCategoryId" value="${category.id}">
+                <div class="mb-3">
+                    <label for="editCategoryTitle" class="form-label">Title</label>
+                    <input type="text" class="form-control" id="editCategoryTitle" 
+                           value="${category.title || ''}">
+                </div>
+                <div class="mb-3">
+                    <label for="editCategoryDescription" class="form-label">Description</label>
+                    <input type="text" class="form-control" id="editCategoryDescription" 
+                           value="${category.description || ''}">
+                </div>
+                <div class="mb-3">
+                    <button type="button" class="btn btn-primary" onclick="updateCategory()">Update Category</button>
+                </div>
+            </form>
+        `;
+        
+        document.getElementById('editModalTitle').textContent = 'Edit Category';
+        const modal = new bootstrap.Modal(document.getElementById('editModal'));
+        modal.show();
+    } catch (error) {
+        showAlert('Error loading author: ' + error.message, 'danger');
+    }
+}
+
+async function updateCategory() {
+    const id = document.getElementById('editCategoryId').value;
+    const title = document.getElementById('editCategoryTitle').value.trim();
+    const description = document.getElementById('editCategoryDescription').value.trim();
+    
+    try {
+        const response = await fetch(`/api/maintain/categories/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                title: title || null,
+                description: description || null
+            })
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert('Category updated successfully');
+            bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+            loadCategories();
+            loadDropdownData();
+        } else {
+            showAlert(result.error || 'Error updating category', 'danger');
+        }
+    } catch (error) {
+        showAlert('Error updating category: ' + error.message, 'danger');
+    }
+}
+
+// Books
+async function loadBooks() {
+    try {
+        const response = await fetch('/api/maintain/books');
+        const books = await response.json();
+        const tbody = document.getElementById('booksList');
+        tbody.innerHTML = '';
+        
+        books.forEach(book => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${book.id}</td>
+                <td>${book.title}${book.alias ? ` (${book.alias})` : ''}</td>
+                <td>${book.author ? book.author.name : 'None'}</td>
+                <td>${book.category ? book.category.title : 'None'}</td>
+                <td>${book.content_count}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="editBook(${book.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="confirmDelete('book', ${book.id}, '${book.title}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Error loading books:', error);
+    }
+}
+
+function resetBookForm() {
+    document.getElementById('bookForm').reset();
+    document.getElementById('bookId').value = '';
+}
+
+async function saveBook() {
+    const form = document.getElementById('bookForm');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    const id = document.getElementById('bookId').value;
+    const method = id ? 'PUT' : 'POST';
+    const url = id ? `/api/maintain/books/${id}` : '/api/maintain/books';
+    
+    const bookData = {
+        title: document.getElementById('bookTitle').value.trim(),
+        alias: document.getElementById('bookAlias').value.trim() || null,
+        description: document.getElementById('bookDescription').value.trim() || null,
+        page_count: document.getElementById('bookPageCount').value ? parseInt(document.getElementById('bookPageCount').value) : null,
+        url: document.getElementById('bookUrl').value.trim() || null,
+        author_id: document.getElementById('bookAuthor').value || null,
+        category_id: document.getElementById('bookCategory').value || null
+    };
+    
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(bookData)
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert(`Book ${id ? 'updated' : 'added'} successfully`);
+            resetBookForm();
+            loadBooks();
+            loadDropdownData();
+        } else {
+            showAlert(result.error || `Error ${id ? 'updating' : 'adding'} book`, 'danger');
+        }
+    } catch (error) {
+        showAlert(`Error ${id ? 'updating' : 'adding'} book: ` + error.message, 'danger');
+    }
+}
+
+async function editBook(id) {
+    try {
+        const response = await fetch(`/api/maintain/books/${id}`);
+        const book = await response.json();
+        
+        document.getElementById('bookId').value = book.id;
+        document.getElementById('bookTitle').value = book.title;
+        document.getElementById('bookAlias').value = book.alias || '';
+        document.getElementById('bookDescription').value = book.description || '';
+        document.getElementById('bookPageCount').value = book.page_count || '';
+        document.getElementById('bookUrl').value = book.url || '';
+        document.getElementById('bookAuthor').value = book.author_id || '';
+        document.getElementById('bookCategory').value = book.category_id || '';
+        
+        // Scroll to form
+        document.getElementById('books-tab').click();
+    } catch (error) {
+        showAlert('Error loading book: ' + error.message, 'danger');
+    }
+}
+
+// Contents
+async function loadContents() {
+    const bookId = document.getElementById('filterContentBook').value;
+    const chapter = document.getElementById('filterContentChapter').value;
+    const searchText = document.getElementById('searchContentText').value;
+    
+    let url = '/api/maintain/contents';
+    const params = [];
+    if (bookId) params.push(`book_id=${bookId}`);
+    if (chapter) params.push(`chapter=${chapter}`);
+    if (params.length) url += '?' + params.join('&');
+    
+    try {
+        const response = await fetch(url);
+        const contents = await response.json();
+        const tbody = document.getElementById('contentsList');
+        tbody.innerHTML = '';
+        
+        // Filter by search text if provided
+        let filteredContents = contents;
+        if (searchText) {
+            const searchLower = searchText.toLowerCase();
+            filteredContents = contents.filter(content => 
+                content.english_text.toLowerCase().includes(searchLower) ||
+                (content.hebrew_text && content.hebrew_text.toLowerCase().includes(searchLower))
+            );
+        }
+        
+        filteredContents.forEach(content => {
+            const row = document.createElement('tr');
+            const englishPreview = content.english_text.length > 100 
+                ? content.english_text.substring(0, 100) + '...' 
+                : content.english_text;
+            
+            row.innerHTML = `
+                <td>${content.id}</td>
+                <td>${content.book_title} ${content.chapter_number}:${content.verse_number}</td>
+                <td>${englishPreview}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="editContent(${content.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="confirmDelete('content', ${content.id}, '${content.book_title} ${content.chapter_number}:${content.verse_number}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Error loading contents:', error);
+    }
+}
+
+function filterContents() {
+    loadContents();
+}
+
+function resetContentForm() {
+    document.getElementById('contentForm').reset();
+    document.getElementById('contentId').value = '';
+}
+
+async function saveContent() {
+    const form = document.getElementById('contentForm');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    const id = document.getElementById('contentId').value;
+    const method = id ? 'PUT' : 'POST';
+    const url = id ? `/api/maintain/contents/${id}` : '/api/maintain/contents';
+    
+    const contentData = {
+        book_id: document.getElementById('contentBook').value,
+        chapter_number: parseInt(document.getElementById('contentChapter').value),
+        verse_number: parseInt(document.getElementById('contentVerse').value),
+        book_page_number: document.getElementById('contentPage').value ? parseInt(document.getElementById('contentPage').value) : null,
+        english_text: document.getElementById('contentEnglishText').value.trim(),
+        hebrew_text: document.getElementById('contentHebrewText').value.trim() || null,
+        tag: document.getElementById('contentTag').value.trim() || null
+    };
+    
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(contentData)
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert(`Content ${id ? 'updated' : 'added'} successfully`);
+            resetContentForm();
+            loadContents();
+        } else {
+            showAlert(result.error || `Error ${id ? 'updating' : 'adding'} content`, 'danger');
+        }
+    } catch (error) {
+        showAlert(`Error ${id ? 'updating' : 'adding'} content: ` + error.message, 'danger');
+    }
+}
+
+async function editContent(id) {
+    try {
+        const response = await fetch(`/api/maintain/contents/${id}`);
+        const content = await response.json();
+        
+        document.getElementById('contentId').value = content.id;
+        document.getElementById('contentBook').value = content.book_id;
+        document.getElementById('contentChapter').value = content.chapter_number;
+        document.getElementById('contentVerse').value = content.verse_number;
+        document.getElementById('contentPage').value = content.book_page_number || '';
+        document.getElementById('contentEnglishText').value = content.english_text;
+        document.getElementById('contentHebrewText').value = content.hebrew_text || '';
+        document.getElementById('contentTag').value = content.tag || '';
+        
+        // Scroll to form
+        document.getElementById('contents-tab').click();
+    } catch (error) {
+        showAlert('Error loading content: ' + error.message, 'danger');
+    }
+}
+
+// Hebrew Words (implement similar functions)
+async function loadHebrewWords() {
+    try {
+        const response = await fetch('/api/maintain/hebrew-words');
+        const hebrewWords = await response.json();
+        const tbody = document.getElementById('hebrewWordsList');
+        tbody.innerHTML = '';
+        
+        hebrewWords.forEach(hebrewWord => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${hebrewWord.id}</td>
+                <td>${hebrewWord.word || ''}</td>
+                <td>${hebrewWord.meaning || ''}</td>
+                <td>${hebrewWord.verse_reference}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="editHebrewWord(${hebrewWord.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="confirmDelete('hebrewWord', ${hebrewWord.id}, '${hebrewWord.word || ''}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Error loading Hebrew words:', error);
+    }
+}
+
+async function addHebrewWord() {
+    //hebrewWordContent, hebrewWordWord, hebrewWordMeaning, hebrewWordRoot, hebrewWordStrongNumber, hebrewWordAncientChars, hebrewWordModernChars, hebrewWordPartOfSpeech
+    const content = document.getElementById('hebrewWordContent').value.trim();
+    const word= document.getElementById('hebrewWordWord').value.trim();
+    const meaning= document.getElementById('hebrewWordMeaning').value.trim();
+    const root= document.getElementById('hebrewWordRoot').value.trim();
+    const strongNumber= document.getElementById('hebrewWordStrongNumber').value.trim();
+    const ancientChars= document.getElementById('hebrewWordAncientChars').value.trim();
+    const modernChars= document.getElementById('hebrewWordModernChars').value.trim();
+    const partOfSpeech= document.getElementById('hebrewWordPartOfSpeech').value.trim();
+    
+    if (!content || !word) {
+        showAlert('Please provide at least content id and word', 'danger');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/maintain/hebrew-words', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                content_id: content || null,
+                word: word || null,
+                meaning: meaning || null,
+                root: root || null,
+                strong_number: strongNumber || null,
+                ancient_characters: ancientChars || null,
+                modern_characters: modernChars || null,
+                part_of_speech: partOfSpeech || null
+            })
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert('Hebrew word added successfully');
+            document.getElementById('addHebrewWordForm').reset();
+            loadHebrewWords();
+            loadDropdownData(); // Refresh dropdowns
+        } else {
+            showAlert(result.error || 'Error adding Hebrew word', 'danger');
+        }
+    } catch (error) {
+        showAlert('Error adding Hebrew word: ' + error.message, 'danger');
+    }
+}
+
+async function editHebrewWord(id) {
+    try {
+        const response = await fetch(`/api/maintain/hebrew-words/${id}`);
+        const hebrewWord = await response.json();
+        
+        const modalBody = document.getElementById('editModalBody');
+        modalBody.innerHTML = `
+            <form id="editHebrewWordForm">
+                <input type="hidden" id="editHebrewWordId" value="${hebrewWord.id}">
+                <div class="mb-3">
+                    <label for="editHebrewWordContent" class="form-label">Content ID</label>
+                    <input type="text" class="form-control" id="editHebrewWordContent" 
+                           value="${hebrewWord.content_id || ''}">
+                </div>
+                <div class="mb-3">
+                    <label for="editHebrewWordWord" class="form-label">Word</label>
+                    <input type="text" class="form-control" id="editHebrewWordWord" 
+                           value="${hebrewWord.word || ''}">
+                </div>
+                <div class="mb-3">
+                    <label for="editHebrewWordMeaning" class="form-label">Meaning</label>
+                    <textarea class="form-control" id="editHebrewWordMeaning" rows="2">${hebrewWord.meaning || ''}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="editHebrewWordRoot" class="form-label">Root</label>
+                    <input type="text" class="form-control" id="editHebrewWordRoot" 
+                           value="${hebrewWord.root || ''}">
+                </div>
+                <div class="mb-3">
+                    <label for="editHebrewWordStrongNumber" class="form-label">Strong's Number</label>
+                    <input type="number" class="form-control" id="editHebrewWordStrongNumber" 
+                           value="${hebrewWord.strong_number || ''}" min="0">
+                </div>
+                <div class="mb-3">
+                    <label for="editHebrewWordAncientChars" class="form-label">Ancient Characters</label>
+                    <input type="text" class="form-control" id="editHebrewWordAncientChars" 
+                           value="${hebrewWord.ancient_characters || ''}">
+                </div>
+                <div class="mb-3">
+                    <label for="editHebrewWordModernChars" class="form-label">Modern Characters</label>
+                    <input type="text" class="form-control" id="editHebrewWordModernChars" 
+                           value="${hebrewWord.modern_characters || ''}">
+                </div>
+                <div class="mb-3">
+                    <label for="editHebrewWordPartOfSpeech" class="form-label">Part of Speech</label>
+                    <input type="text" class="form-control" id="editHebrewWordPartOfSpeech" 
+                           value="${hebrewWord.part_of_speech || ''}">
+                </div>
+                <div class="mb-3">
+                    <button type="button" class="btn btn-primary" onclick="updateHebrewWord()">Update Hebrew Word</button>
+                </div>
+            </form>
+        `; 
+        document.getElementById('editModalTitle').textContent = 'Edit Hebrew Word';
+        const modal = new bootstrap.Modal(document.getElementById('editModal'));
+        modal.show();
+    } catch (error) {
+        showAlert('Error loading Hebrew word: ' + error.message, 'danger');
+    }
+}
+
+async function updateHebrewWord() {
+    const id = document.getElementById('editHebrewWordId').value;
+    const content = document.getElementById('editHebrewWordContent').value.trim();
+    const word= document.getElementById('editHebrewWordWord').value.trim();
+    const meaning= document.getElementById('editHebrewWordMeaning').value.trim();
+    const root= document.getElementById('editHebrewWordRoot').value.trim();
+    const strongNumber= document.getElementById('editHebrewWordStrongNumber').value.trim();
+    const ancientChars= document.getElementById('editHebrewWordAncientChars').value.trim();
+    const modernChars= document.getElementById('editHebrewWordModernChars').value.trim();
+    const partOfSpeech= document.getElementById('editHebrewWordPartOfSpeech').value.trim();
+    
+    try {
+        const response = await fetch(`/api/maintain/hebrew-words/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                content_id: content || null,
+                word: word || null,
+                meaning: meaning || null,
+                root: root || null,
+                strong_number: strongNumber || null,
+                ancient_characters: ancientChars || null,
+                modern_characters: modernChars || null,
+                part_of_speech: partOfSpeech || null
+            })
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert('Hebrew word updated successfully');
+            bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+            loadHebrewWords();
+            loadDropdownData();
+        } else {
+            showAlert(result.error || 'Error updating Hebrew word', 'danger');
+        }
+    } catch (error) {
+        showAlert('Error updating Hebrew word: ' + error.message, 'danger');
+    }
+}
+
+// Tags (implement similar functions)
+async function loadTags() {
+    try {
+        const response = await fetch('/api/maintain/tags');
+        const tags = await response.json();
+        const tbody = document.getElementById('tagsList');
+        tbody.innerHTML = '';
+        
+        tags.forEach(tag => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${tag.id}</td>
+                <td>${tag.name || ''}</td>
+                <td>${tag.created_at}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="editTag(${tag.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="confirmDelete('tag', ${tag.id}, '${tag.name || ''}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Error loading tags:', error);
+    }
+}
+
+async function addTag() {
+    const name = document.getElementById('tagName').value.trim();
+    
+    if (!name) {
+        showAlert('Please provide the tag name', 'danger');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/maintain/tags', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ name: name })
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert('Tag added successfully');
+            document.getElementById('addTagForm').reset();
+            loadTags();
+        } else {
+            showAlert(result.error || 'Error adding tag', 'danger');
+        }
+    } catch (error) {
+        showAlert('Error adding tag: ' + error.message, 'danger');
+    }
+}
+
+async function editTag(id) {
+    try {
+        const response = await fetch(`/api/maintain/tags/${id}`);
+        const tag = await response.json();
+        
+        const modalBody = document.getElementById('editModalBody');
+        modalBody.innerHTML = `
+            <form id="editTagForm">
+                <input type="hidden" id="editTagId" value="${tag.id}">
+                <div class="mb-3">
+                    <label for="editTagName" class="form-label">Tag Name</label>
+                    <input type="text" class="form-control" id="editTagName" 
+                           value="${tag.name || ''}">
+                </div>
+                <div class="mb-3">
+                    <button type="button" class="btn btn-primary" onclick="updateTag()">Update Tag</button>
+                </div>
+            </form>
+        `;
+        
+        document.getElementById('editModalTitle').textContent = 'Edit Tag';
+        const modal = new bootstrap.Modal(document.getElementById('editModal'));
+        modal.show();
+    } catch (error) {
+        showAlert('Error loading tag: ' + error.message, 'danger');
+    }
+}
+
+async function updateTag() {
+    const id = document.getElementById('editTagId').value;
+    const name = document.getElementById('editTagName').value.trim();
+    
+    try {
+        const response = await fetch(`/api/maintain/tags/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ name: name })
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert('Tag updated successfully');
+            bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+            loadTags();
+        } else {
+            showAlert(result.error || 'Error updating tag', 'danger');
+        }
+    } catch (error) {
+        showAlert('Error updating tag: ' + error.message, 'danger');
+    }
+}
+
+// Glossaries (implement similar functions)
+async function loadGlossaries() {
+    try {
+        const response = await fetch('/api/maintain/glossaries');
+        const glossaries = await response.json();
+        const tbody = document.getElementById('glossariesList');
+        tbody.innerHTML = '';
+        
+        glossaries.forEach(glossary => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${glossary.id}</td>
+                <td>${glossary.term || ''}</td>
+                <td>${glossary.definition || ''}</td>
+                <td>${glossary.book_title || 'N/A'}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="editGlossary(${glossary.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="confirmDelete('glossary', ${glossary.id}, '${glossary.term || ''}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Error loading glossaries:', error);
+    }
+}
+
+async function addGlossary() {
+    const term = document.getElementById('glossaryTerm').value.trim();
+    const definition = document.getElementById('glossaryDefinition').value.trim();
+    const bookId = document.getElementById('glossaryBook').value;
+    
+    if (!term || !definition) {
+        showAlert('Please provide both term and definition', 'danger');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/maintain/glossaries', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                term: term,
+                definition: definition,
+                book_id: bookId || null
+            })
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert('Glossary entry added successfully');
+            document.getElementById('addGlossaryForm').reset();
+            loadGlossaries();
+        } else {
+            showAlert(result.error || 'Error adding glossary entry', 'danger');
+        }
+    } catch (error) {
+        showAlert('Error adding glossary entry: ' + error.message, 'danger');
+    }
+}
+
+async function editGlossary(id) {
+    try {
+        const response = await fetch(`/api/maintain/glossaries/${id}`);
+        const glossary = await response.json();
+        
+        const modalBody = document.getElementById('editModalBody');
+        modalBody.innerHTML = `
+            <form id="editGlossaryForm">
+                <input type="hidden" id="editGlossaryId" value="${glossary.id}">
+                <div class="mb-3">
+                    <label for="editGlossaryTerm" class="form-label">Term</label>
+                    <input type="text" class="form-control" id="editGlossaryTerm" 
+                           value="${glossary.term || ''}">
+                </div>
+                <div class="mb-3">
+                    <label for="editGlossaryDefinition" class="form-label">Definition</label>
+                    <textarea class="form-control" id="editGlossaryDefinition" rows="3">${glossary.definition || ''}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="editGlossaryBook" class="form-label">Book</label>
+                    <select class="form-select" id="editGlossaryBook">
+                        <option value="">Select...</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <button type="button" class="btn btn-primary" onclick="updateGlossary()">Update Glossary Entry</button>
+                </div>
+            </form>
+        `;
+        
+        // Populate book dropdown
+        const bookDropdown = document.getElementById('editGlossaryBook');
+        const booksResponse = await fetch('/api/maintain/books');
+        const books = await booksResponse.json();
+        books.forEach(book => {
+            const option = document.createElement('option');
+            option.value = book.id;
+            option.textContent = book.title || 'Unknown';
+            if (book.id === glossary.book_id) {
+                option.selected = true;
+            }
+            bookDropdown.appendChild(option);
+        });
+        
+        document.getElementById('editModalTitle').textContent = 'Edit Glossary Entry';
+        const modal = new bootstrap.Modal(document.getElementById('editModal'));
+        modal.show();
+    } catch (error) {
+        showAlert('Error loading glossary entry: ' + error.message, 'danger');
+    }
+}
+
+async function updateGlossary() {
+    const id = document.getElementById('editGlossaryId').value;
+    const term = document.getElementById('editGlossaryTerm').value.trim();
+    const definition = document.getElementById('editGlossaryDefinition').value.trim();
+    const bookId = document.getElementById('editGlossaryBook').value;
+    
+    try {
+        const response = await fetch(`/api/maintain/glossaries/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                term: term,
+                definition: definition,
+                book_id: bookId || null
+            })
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert('Glossary entry updated successfully');
+            bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+            loadGlossaries();
+        } else {
+            showAlert(result.error || 'Error updating glossary entry', 'danger');
+        }
+    } catch (error) {
+        showAlert('Error updating glossary entry: ' + error.message, 'danger');
+    }
+}
+
+// Delete function
+async function deleteItem(type, id) {
+    try {
+        const response = await fetch(`/api/maintain/${type}/${id}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        if (response.ok) {
+            showAlert(`${type.charAt(0).toUpperCase() + type.slice(1)} deleted successfully`);
+            bootstrap.Modal.getInstance(document.getElementById('confirmDeleteModal')).hide();
+            
+            // Refresh the appropriate list
+            switch(type) {
+                case 'author':
+                    loadAuthors();
+                    loadDropdownData();
+                    break;
+                case 'category':
+                    loadCategories();
+                    loadDropdownData();
+                    break;
+                case 'book':
+                    loadBooks();
+                    loadDropdownData();
+                    loadContents();
+                    loadHebrewWords();
+                    loadGlossaries();
+                    break;
+                case 'content':
+                    loadContents();
+                    loadHebrewWords();
+                    break;
+                case 'hebrew-word':
+                    loadHebrewWords();
+                    break;
+                case 'tag':
+                    loadTags();
+                    break;
+                case 'glossary':
+                    loadGlossaries();
+                    break;
+            }
+        } else {
+            showAlert(result.error || `Error deleting ${type}`, 'danger');
+        }
+    } catch (error) {
+        showAlert(`Error deleting ${type}: ` + error.message, 'danger');
+    }
+}
+
+// Refresh all data
+function refreshAllData() {
+    loadAuthors();
+    loadCategories();
+    loadBooks();
+    loadContents();
+    loadHebrewWords();
+    loadTags();
+    loadGlossaries();
+    loadDropdownData();
+    showAlert('All data refreshed');
+}
+
+</script>
+{% endblock %}
